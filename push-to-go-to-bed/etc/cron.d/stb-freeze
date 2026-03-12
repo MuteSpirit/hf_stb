@@ -1,10 +1,16 @@
 PATH=/bin:/usr/sbin
 SHELL=/bin/sh
-STB_BROWSER=yandex-browser
+STB_BROWSER=yandex_browser
+FREEZE_STB_BROWSER_CMD=export STOP_SEC="$(shuf -i 1-$MAX_STOP_SEC -n 1)"; export WAIT_SEC="$(($(shuf -i 1-$MAX_WAIT_SEC -n 1) - STOP_SEC))"; [ -n "$STB_BROWSER" ] && sleep "$WAIT_SEC" && pkill --signal STOP --count "$STB_BROWSER" && sleep "$STOP_SEC" && pkill --signal CONT --count "$STB_BROWSER"
 
 # TODO: use "--uid stb" to influence on STB processses only
 # TODO: use flock to avoid multirun
 # TODO: use randomize schedule
 # TODO: use randomize sleep period
 
-0,30 23,0-6 * * *  root  pkill --signal STOP --count "$STB_BROWSER" && sleep 10 && pkill --signal CONT --count "$STB_BROWSER"
+# m h dom mon dow usercommand
+*/30 23  * * *    root    export MAX_WAIT_SEC=$((30 * 60)); export MAX_STOP_SEC=30;  eval $FREEZE_STB_BROWSER_CMD
+*/25 0   * * *    root    export MAX_WAIT_SEC=$((25 * 60)); export MAX_STOP_SEC=45;  eval $FREEZE_STB_BROWSER_CMD
+*/20 1   * * *    root    export MAX_WAIT_SEC=$((20 * 60)); export MAX_STOP_SEC=60;  eval $FREEZE_STB_BROWSER_CMD
+*/15 2   * * *    root    export MAX_WAIT_SEC=$((15 * 60)); export MAX_STOP_SEC=90;  eval $FREEZE_STB_BROWSER_CMD
+*/10 3-6 * * *    root    export MAX_WAIT_SEC=$((10 * 60)); export MAX_STOP_SEC=120; eval $FREEZE_STB_BROWSER_CMD
