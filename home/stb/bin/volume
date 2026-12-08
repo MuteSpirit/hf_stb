@@ -1,0 +1,55 @@
+#!/bin/bash
+# script name: volume
+# Author: glaudistong at gmail.com
+
+DEFAULT_SINK=$(pactl info | grep "Default Sink" | cut -d " " -f3)
+DEFAULT_SOURCE=$(pactl info | grep "Default Source" | cut -d " " -f3)
+case "$1" in 
+    up)
+    {
+        pactl set-sink-volume "$DEFAULT_SINK" +5%
+        P=$(pactl list | grep -E "Name: $DEFAULT_SINK$|Volume" | grep "Name:" -A1 | tail -1 | cut -d% -f1 | cut -d/ -f2 | tr -d " ")
+    };;
+    down)
+    {
+        pactl set-sink-volume "$DEFAULT_SINK" -5%
+        P=$(pactl list | grep -E "Name: $DEFAULT_SINK$|Volume" | grep "Name:" -A1 | tail -1 | cut -d% -f1 | cut -d/ -f2 | tr -d " ")
+    };;
+    mute)
+    {
+        ismute=$(pactl list | grep -E "Name: $DEFAULT_SINK$|Mute" | grep "Name:" -A1 | tail -1 |cut -d: -f2| tr -d " ")
+        if [ "$ismute" == no ]; then
+            s=1
+            P=0
+        else
+            P=$(pactl list | grep -E "Name: $DEFAULT_SINK$|Volume" | grep "Name:" -A1 | tail -1 | cut -d% -f1 | cut -d/ -f2 | tr -d " ")
+            s=0
+        fi
+        pactl set-sink-mute "$DEFAULT_SINK" "$s"
+    };;
+    mic-up)
+    {
+        pactl set-source-volume "$DEFAULT_SOURCE" +5%
+        P=$(pactl list | grep -E "Name: $DEFAULT_SOURCE$|Volume" | grep "Name:" -A1 | tail -1 | cut -d% -f1 | cut -d/ -f2 | tr -d " ")
+    };;
+    mic-down)
+    {
+        pactl set-source-volume "$DEFAULT_SOURCE" -5%
+        P=$(pactl list | grep -E "Name: $DEFAULT_SOURCE$|Volume" | grep "Name:" -A1 | tail -1 | cut -d% -f1 | cut -d/ -f2 | tr -d " ")
+    };;
+    mic-mute)
+    {
+        ismute=$(pactl list | grep -E "Name: $DEFAULT_SOURCE$|Mute" | grep "Name:" -A1 | tail -1 |cut -d: -f2| tr -d " ")
+        if [ "$ismute" == no ]; then
+            s=1
+            P=0
+        else
+            P=$(pactl list | grep -E "Name: $DEFAULT_SOURCE$|Volume" | grep "Name:" -A1 | tail -1 | cut -d% -f1 | cut -d/ -f2 | tr -d " ")
+            s=0
+        fi
+        pactl set-source-mute "$DEFAULT_SOURCE" "$s"
+    };;
+    *)
+        echo invalid option;;
+esac;
+
